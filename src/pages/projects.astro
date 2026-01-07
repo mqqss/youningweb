@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ListSection from '../components/ListSection.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+// 获取所有非草稿的项目
+const allProjects = await getCollection('projects', ({ data }: { data: { draft?: boolean } }) => data.draft !== true);
+const projects = allProjects.sort((a: CollectionEntry<'projects'>, b: CollectionEntry<'projects'>) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+---
+
+<BaseLayout title="项目汇总 - 攸宁的博客">
+  <Header currentView="projects" />
+
+  <main class="min-h-screen pt-32 pb-20">
+    <!-- Hero Section -->
+    <div class="max-w-350 mx-auto px-6 md:px-12 mb-16">
+      <div class="flex items-center justify-between mb-8">
+        <a href="/" class="text-sm text-ink/40 hover:text-ink transition-colors flex items-center gap-2 group">
+          <span class="rotate-180 inline-block group-hover:-translate-x-1 transition-transform">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </span>
+          <span>返回首页</span>
+        </a>
+
+        <div class="text-sm text-ink/40 font-light">
+          共 {projects.length} 个项目
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 md:gap-8 mb-8">
+        <div class="flex-1 min-w-0">
+          <h1 class="text-6xl md:text-9xl font-serif font-medium text-ink/5 select-none pointer-events-none -ml-1 md:-ml-2 mb-0">
+            项目汇总
+          </h1>
+          <div class="-mt-8 md:-mt-16">
+            <p class="text-2xl md:text-4xl leading-relaxed font-serif font-light text-ink max-w-4xl">
+              代码与设计，构建解决问题的小工具。从概念到实现的完整旅程。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects List -->
+    <ListSection
+      items={projects}
+      basePath="project"
+    />
+
+    <!-- Empty State -->
+    {projects.length === 0 && (
+      <div class="max-w-350 mx-auto px-6 md:px-12 text-center py-20">
+        <p class="text-ink/40 font-serif text-lg">暂无项目</p>
+      </div>
+    )}
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  main {
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      transparent 40%,
+      rgba(0, 0, 0, 0.02) 100%
+    );
+  }
+</style>

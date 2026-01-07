@@ -1,0 +1,56 @@
+---
+// Creating the repeating background text - subtle watermark
+const bgText = Array(12).fill("I D E A ").join("");
+
+// Identity traits mapping
+const identityMap = [
+  { label: "Designer", trait: "感性" },
+  { label: "Developer", trait: "逻辑" },
+  { label: "Writer", trait: "思考" }
+];
+---
+
+<section class="relative min-h-screen pt-32 pb-20 overflow-hidden flex flex-col justify-center">
+  <!-- Background Watermark Pattern -->
+  <div class="absolute top-0 left-0 w-full h-[60vh] md:h-[80vh] flex flex-col gap-0 select-none pointer-events-none opacity-[0.02] z-0 overflow-hidden leading-none justify-start">
+    {Array(8).fill(null).map(() => (
+      <div class="whitespace-nowrap text-[8rem] md:text-[12rem] font-bold text-ink tracking-widest font-sans">
+        {bgText}
+      </div>
+    ))}
+  </div>
+
+  <!-- Main Content -->
+  <div class="relative z-10 max-w-350 mx-auto px-6 md:px-12">
+    <div class="text-center mb-16 md:mb-24">
+      <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-bold tracking-tight text-ink mb-6">
+        你好，我是 攸宁
+      </h1>
+      <div class="text-xl md:text-2xl text-ink/40 font-light italic flex justify-center gap-3 md:gap-6 flex-wrap">
+        {identityMap.map((item, index) => (
+          <span class="group relative inline-block hover-trigger w-24 md:w-28 text-center">
+            <span class="block transition-all duration-300 group-hover:opacity-0 group-hover:-translate-y-2">
+              {item.label}
+            </span>
+            <span class="absolute inset-0 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 text-ink/70">
+              {item.trait}
+            </span>
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto space-y-8 text-ink/80 text-sm md:text-base leading-loose md:leading-loose font-light text-justify md:text-center">
+      <p>
+        欢迎来到我的数字花园。这是一个安静的角落，用于存放我的思考、创作和观察。
+      </p>
+      <p>
+        我相信“极简”不仅仅是一种视觉风格，更是一种生活哲学。在这个信息过载的时代，我试图剥离繁复的表象，去寻找事物最纯粹的本质。无论是编写代码、设计界面，还是记录生活，我都追求清晰、逻辑与美感的统一。
+      </p>
+      <p>
+        这里没有喧嚣的算法推荐，只有我作为一个个体的真诚表达。你可以阅读我对技术的见解，浏览我构建的有趣项目，或者查看我最近阅读的书籍清单。希望这些文字能为你带来片刻的宁静与启发。
+      </p>
+
+    </div>
+  </div>
+</section>

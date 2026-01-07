@@ -1,0 +1,109 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+// Generate static paths for all projects
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project: CollectionEntry<'projects'>) => ({
+    params: { id: project.slug },
+    props: { project }
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+
+if (!project) {
+  return Astro.redirect('/404');
+}
+
+// Render the markdown content
+const { Content } = await project.render();
+---
+
+<BaseLayout title={`${project.data.title} - 攸宁的博客`} description={project.data.description}>
+  <Header currentView="project" />
+
+  <main>
+    <div class="min-h-screen pt-32 pb-20">
+      <div class="max-w-350 mx-auto px-6 md:px-12">
+
+        {/* Header Section */}
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-20 border-b border-black/10 pb-20">
+          <div class="md:col-span-8">
+            <a href="/" class="text-sm text-ink/40 mb-8 hover:text-ink flex items-center gap-2 group">
+              <span class="rotate-180 inline-block group-hover:-translate-x-1 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </span>
+              <span>Projects</span>
+            </a>
+            <h1 class="text-4xl md:text-7xl font-serif font-bold text-ink mb-8 tracking-tight">
+              {project.data.title}
+            </h1>
+            <p class="text-xl md:text-2xl text-ink/60 font-light leading-relaxed max-w-2xl">
+              {project.data.description}
+            </p>
+          </div>
+
+          <div class="md:col-span-4 flex flex-col justify-end gap-8 text-sm">
+            <div class="grid grid-cols-2 gap-8">
+              <div>
+                <div class="text-ink/30 uppercase tracking-widest text-xs mb-2">Role</div>
+                <div class="text-ink font-medium">{project.data.role}</div>
+              </div>
+              <div>
+                <div class="text-ink/30 uppercase tracking-widest text-xs mb-2">Timeline</div>
+                <div class="text-ink font-medium">{project.data.date}</div>
+              </div>
+            </div>
+            <div>
+               <div class="text-ink/30 uppercase tracking-widest text-xs mb-2">Tech Stack</div>
+               <div class="flex flex-wrap gap-2">
+                 {project.data.tags?.map((t: string) => (
+                   <span class="text-ink/80 border border-black/10 px-2 py-1 text-xs rounded-sm">{t}</span>
+                 ))}
+               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Content Section */}
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12">
+           {/* Visual Placeholder */}
+           <div class="md:col-span-7 bg-black/5 aspect-video md:aspect-4/3 rounded-sm flex items-center justify-center text-ink/20 font-serif italic text-lg border border-black/5">
+             Project Visual / Interface Demo
+           </div>
+
+           {/* Description */}
+           <div class="md:col-span-5 md:pl-8 flex flex-col justify-center">
+             <div class="space-y-6 text-lg text-ink/80 font-light leading-relaxed">
+               <Content />
+             </div>
+
+             <div class="mt-12">
+               <button class="bg-ink text-paper px-8 py-4 rounded-sm hover:bg-ink-light transition-colors flex items-center gap-4 group w-fit">
+                 <span>Visit Live Site</span>
+                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform">
+                   <path d="M5 12h14" />
+                   <path d="m12 5 7 7-7 7" />
+                 </svg>
+               </button>
+             </div>
+           </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>

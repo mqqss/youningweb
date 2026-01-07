@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Noto Serif SC", serif;
+  --font-sans: "Noto Serif SC", serif;
+
+  --color-paper: #F9F8F4;
+  --color-ink: #1a1a1a;
+  --color-ink-light: #555555;
+  --color-line: #E5E5E5;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  /* Custom scrollbar for webkit */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #999;
+  }
+
+  /* Smooth transitions for all interactive elements */
+  a, button {
+    transition: all 0.2s ease-in-out;
+  }
+
+  /* Line clamp utilities */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Custom cursor styles */
+  .custom-cursor {
+    position: fixed;
+    width: 16px;
+    height: 16px;
+    background-color: var(--color-ink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s ease, height 0.2s ease, border-width 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    opacity: 0.8;
+    border: 1px solid transparent;
+  }
+
+  .custom-cursor.hover {
+    width: 32px;
+    height: 32px;
+    background-color: transparent;
+    border: 2px solid var(--color-ink);
+    opacity: 1;
+  }
+
+  /* Inverted cursor for dark backgrounds */
+  .custom-cursor.inverted {
+    background-color: #F9F8F4; /* paper color */
+    opacity: 0.9;
+  }
+
+  .custom-cursor.inverted.hover {
+    border-color: #F9F8F4;
+  }
+
+  .custom-cursor.click {
+    animation: clickRipple 0.6s ease-out;
+  }
+
+  .custom-cursor.inverted.click {
+    animation: clickRippleInverted 0.6s ease-out;
+  }
+
+  @keyframes clickRipple {
+    0% {
+      width: 16px;
+      height: 16px;
+      opacity: 0.8;
+      background-color: var(--color-ink);
+    }
+    50% {
+      width: 40px;
+      height: 40px;
+      opacity: 0.3;
+      background-color: var(--color-ink);
+    }
+    100% {
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+      background-color: var(--color-ink);
+    }
+  }
+
+  @keyframes clickRippleInverted {
+    0% {
+      width: 16px;
+      height: 16px;
+      opacity: 0.9;
+      background-color: #F9F8F4;
+    }
+    50% {
+      width: 40px;
+      height: 40px;
+      opacity: 0.4;
+      background-color: #F9F8F4;
+    }
+    100% {
+      width: 16px;
+      height: 16px;
+      opacity: 0;
+      background-color: #F9F8F4;
+    }
+  }
+
+  /* Hide default cursor when custom cursor is active */
+  body.cursor-active {
+    cursor: none;
+  }
+
+  /* Special cursor for interactive elements - only these get custom cursor */
+  a, button, .reading-card, .reading-tag, .tab-btn, .year-filter, .hover-trigger, .list-item {
+    cursor: none;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.6s ease-out;
+}

@@ -1,0 +1,220 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "攸宁的博客 - Personal Portfolio" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- Google Fonts: Noto Serif Simplified Chinese -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;500;600;700;900&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor" id="custom-cursor"></div>
+
+    <slot />
+
+    <!-- Custom Cursor Script -->
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const cursor = document.getElementById('custom-cursor');
+        if (!cursor) return;
+
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let isHovering = false;
+
+        // Track mouse position and detect background
+        document.addEventListener('mousemove', (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+
+          // Show cursor on first move
+          if (cursor.style.display === 'none') {
+            cursor.style.display = 'block';
+          }
+
+          // Detect background color at cursor position
+          detectBackgroundColor(e.clientX, e.clientY);
+        });
+
+        // Detect if cursor is over a dark background
+        function detectBackgroundColor(x, y) {
+          const element = document.elementFromPoint(x, y);
+          if (!element) return;
+
+          // Check if element or any parent has dark background
+          let current = element;
+          let isDark = false;
+
+          while (current && current !== document.body) {
+            const style = window.getComputedStyle(current);
+            const bgColor = style.backgroundColor;
+            const bgImage = style.backgroundImage;
+
+            // Check for dark background colors
+            if (bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent') {
+              // Parse RGB values (handles rgb(), rgba())
+              const rgb = bgColor.match(/\d+/g);
+              if (rgb && rgb.length >= 3) {
+                const r = parseInt(rgb[0]);
+                const g = parseInt(rgb[1]);
+                const b = parseInt(rgb[2]);
+                const alpha = rgb[3] !== undefined ? parseFloat(rgb[3]) : 1;
+
+                // Calculate luminance - if low, it's dark
+                const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+                if (luminance < 0.4 && alpha > 0.3) {
+                  isDark = true;
+                  break;
+                }
+              }
+            }
+
+            // Check for specific dark classes
+            if (current.classList && (
+              current.classList.contains('bg-ink') ||
+              current.classList.contains('bg-black') ||
+              current.classList.contains('bg-black/80') ||
+              current.classList.contains('bg-black/60') ||
+              current.classList.contains('bg-black/40') ||
+              current.classList.contains('bg-gradient-to-t') ||
+              current.classList.contains('bg-gradient-to-b') ||
+              current.classList.contains('bg-gradient-to-l') ||
+              current.classList.contains('bg-gradient-to-r')
+            )) {
+              isDark = true;
+              break;
+            }
+
+            // Check for reading card overlay
+            if (current.classList && (
+              current.classList.contains('blur-overlay') ||
+              current.classList.contains('book-info')
+            )) {
+              isDark = true;
+              break;
+            }
+
+            current = current.parentElement;
+          }
+
+          // Also check body background
+          if (!isDark) {
+            const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+            const rgb = bodyBg.match(/\d+/g);
+            if (rgb && rgb.length >= 3) {
+              const r = parseInt(rgb[0]);
+              const g = parseInt(rgb[1]);
+              const b = parseInt(rgb[2]);
+              const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+              if (luminance < 0.4) {
+                isDark = true;
+              }
+            }
+          }
+
+          // Toggle inverted class
+          if (isDark) {
+            cursor.classList.add('inverted');
+          } else {
+            cursor.classList.remove('inverted');
+          }
+        }
+
+        // Smooth cursor follow
+        function animateCursor() {
+          // Smooth lerp
+          const dx = mouseX - cursorX;
+          const dy = mouseY - cursorY;
+
+          cursorX += dx * 0.15;
+          cursorY += dy * 0.15;
+
+          cursor.style.left = cursorX + 'px';
+          cursor.style.top = cursorY + 'px';
+
+          requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effects for interactive elements
+        const interactiveSelectors = [
+          'a',
+          'button',
+          '.reading-card',
+          '.reading-tag',
+          '.tab-btn',
+          '.year-filter',
+          '.list-item',
+          '.hover-trigger'
+        ];
+
+        interactiveSelectors.forEach(selector => {
+          document.querySelectorAll(selector).forEach(el => {
+            el.addEventListener('mouseenter', () => {
+              cursor.classList.add('hover');
+              isHovering = true;
+            });
+
+            el.addEventListener('mouseleave', () => {
+              cursor.classList.remove('hover');
+              isHovering = false;
+            });
+          });
+        });
+
+        // Click ripple effect
+        document.addEventListener('click', (e) => {
+          // Don't trigger on right click
+          if (e.button === 2) return;
+
+          cursor.classList.remove('click');
+          // Force reflow to restart animation
+          void cursor.offsetWidth;
+          cursor.classList.add('click');
+
+          // Remove click class after animation
+          setTimeout(() => {
+            cursor.classList.remove('click');
+          }, 600);
+        });
+
+        // Hide custom cursor on text selection
+        document.addEventListener('mousedown', () => {
+          cursor.style.opacity = '0.3';
+        });
+
+        document.addEventListener('mouseup', () => {
+          cursor.style.opacity = '1';
+        });
+
+        // Hide when leaving window
+        document.addEventListener('mouseleave', () => {
+          cursor.style.opacity = '0';
+        });
+
+        document.addEventListener('mouseenter', () => {
+          cursor.style.opacity = '1';
+        });
+
+        // Hide default cursor
+        document.body.classList.add('cursor-active');
+      });
+    </script>
+  </body>
+</html>

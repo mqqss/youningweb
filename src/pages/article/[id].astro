@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+// Generate static paths for all articles
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post: CollectionEntry<'posts'>) => ({
+    params: { id: post.slug },
+    props: { post }
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+
+if (!post) {
+  return Astro.redirect('/404');
+}
+
+// Render the markdown content
+const { Content } = await post.render();
+---
+
+<BaseLayout title={`${post.data.title} - 攸宁的博客`} description={post.data.description}>
+  <Header currentView="article" />
+
+  <main>
+    <article class="min-h-screen pt-40 pb-20 fade-in">
+      <div class="max-w-3xl mx-auto px-6">
+        {/* Navigation / Meta */}
+        <div class="flex items-center justify-between mb-12">
+           <a href="/" class="text-sm text-ink/40 hover:text-ink transition-colors flex items-center gap-2 group">
+              <span class="rotate-180 inline-block group-hover:-translate-x-1 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </span>
+              <span>Back</span>
+           </a>
+           <div class="text-sm text-ink/40 font-light tracking-wide uppercase">
+              {post.data.date} • {post.data.category}
+           </div>
+        </div>
+
+        {/* Title */}
+        <h1 class="text-3xl md:text-5xl font-serif font-bold text-ink mb-16 leading-tight">
+          {post.data.title}
+        </h1>
+
+        {/* Content Body */}
+        <div class="space-y-6 text-lg text-ink/80 font-light leading-loose text-justify">
+          <Content />
+        </div>
+
+        {/* Tags */}
+        <div class="mt-24 pt-8 border-t border-black/10 flex flex-wrap gap-3">
+          {post.data.tags?.map((tag: string) => (
+            <span class="text-xs border border-black/10 px-3 py-1 rounded-full text-ink/60 hover:border-black/30 transition-colors">
+              #{tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <Footer />
+</BaseLayout>

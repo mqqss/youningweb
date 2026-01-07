@@ -1,0 +1,108 @@
+---
+interface Props {
+  item: any;
+  basePath?: string;
+}
+
+const { item, basePath } = Astro.props;
+
+// Handle different data formats
+let id, index, title, description, link;
+
+if (item.slug) {
+  // Astro collection item
+  id = item.slug;
+  index = item.data.date ? item.data.date.substring(5) : '01'; // Use date or default
+  title = item.data.title;
+  description = item.data.description;
+  link = item.data.link;
+} else if (item.id) {
+  // Reading list item from JSON
+  id = item.id;
+  index = item.year || item.index || '01';
+  title = item.title;
+  description = item.description;
+  link = item.link;
+} else {
+  // Fallback for old format
+  id = item.id;
+  index = item.index;
+  title = item.title;
+  description = item.description;
+  link = item.link;
+}
+
+// Determine if this should be clickable
+const isClickable = basePath && id;
+const type = basePath?.includes('project') ? 'project' : 'article';
+const href = link && link !== '#' ? link : (isClickable ? `/${type}/${id}` : '#');
+const isExternal = link && link !== '#';
+---
+
+<div class="list-item group border-t border-black/10 py-8 md:py-12 transition-all duration-300 hover:bg-ink">
+  <div class="max-w-350 mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 gap-4 items-start md:items-center">
+
+    <!-- Index Number -->
+    <div class="md:col-span-2 text-ink/40 font-light text-sm md:text-lg transition-colors duration-300 group-hover:text-paper/40">
+      {index}
+    </div>
+
+    <!-- Content -->
+    <div class="md:col-span-9 flex flex-col gap-2">
+      <h3 class="text-xl md:text-2xl font-serif font-medium text-ink transition-all duration-300 group-hover:text-paper group-hover:translate-x-2">
+        {title}
+      </h3>
+      {description && (
+        <p class="text-sm md:text-base text-ink/60 font-light max-w-2xl mt-1 transition-colors duration-300 group-hover:text-paper/60">
+          {description}
+        </p>
+      )}
+    </div>
+
+    <!-- Action Icon -->
+    <div class="md:col-span-1 flex justify-end">
+      {isClickable || isExternal ? (
+        <a
+          href={href}
+          target={isExternal ? '_blank' : '_self'}
+          rel={isExternal ? 'noopener noreferrer' : ''}
+          class="w-10 h-10 rounded-full border border-black/10 flex items-center justify-center transition-all duration-300 group-hover:bg-paper group-hover:text-ink group-hover:border-transparent"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-5 h-5"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      ) : (
+        <div class="w-10 h-10 rounded-full border border-black/10 flex items-center justify-center transition-all duration-300 group-hover:bg-paper group-hover:text-ink group-hover:border-transparent">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-5 h-5"
+          >
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </div>
+      )}
+    </div>
+  </div>
+</div>

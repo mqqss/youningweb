@@ -1,0 +1,72 @@
+---
+---
+
+<div class="py-20 md:py-32">
+  <div class="max-w-350 mx-auto px-6 md:px-12">
+
+    <!-- Intro -->
+    <div class="mb-24 md:mb-40">
+       <h1 class="text-6xl md:text-9xl font-serif font-medium text-ink/5 select-none pointer-events-none -ml-1 md:-ml-2">
+         ABOUT
+       </h1>
+       <div class="text-2xl md:text-4xl leading-relaxed font-serif font-light text-ink -mt-8 md:-mt-16 max-w-4xl">
+         我是攸宁，一个数字工匠。我在<span class="italic font-normal">美学设计</span>与<span class="italic font-normal">逻辑工程</span>之间架起桥梁。
+       </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-24">
+
+      <div class="md:col-span-5 space-y-12">
+        <div class="aspect-3/4 bg-black/5 w-full flex items-center justify-center text-ink/20 border border-black/5">
+          [Portrait Placeholder]
+        </div>
+
+        <div class="space-y-4">
+           <h3 class="text-sm tracking-widest uppercase text-ink/40 border-b border-black/10 pb-2 mb-4">Connect</h3>
+           <div class="flex flex-col gap-2 text-ink/80 font-light">
+             <a href="#" class="hover:text-ink transition-colors">Email: youning@example.com</a>
+             <a href="#" class="hover:text-ink transition-colors">Twitter: @youning_dev</a>
+             <a href="#" class="hover:text-ink transition-colors">GitHub: github.com/youning</a>
+           </div>
+        </div>
+      </div>
+
+      <div class="md:col-span-7 space-y-16">
+        <section>
+          <h2 class="text-3xl font-serif mb-8 text-ink">Philosophy</h2>
+          <div class="space-y-6 text-ink/70 font-light leading-loose text-lg text-justify">
+            <p>
+              我相信最伟大的工具是隐形的。在我的设计实践中，我始终追求“无摩擦”的体验——让用户忘记界面的存在，直接与内容交互。这不仅需要视觉上的极简，更需要代码层面的极致优化。
+            </p>
+            <p>
+              从 2018 年开始，我专注于 Web 前端技术栈，同时也涉足 iOS 原生开发。我认为技术不应是壁垒，而是表达创意的画笔。
+            </p>
+          </div>
+        </section>
+
+        <section>
+          <h2 class="text-3xl font-serif mb-8 text-ink">Experience</h2>
+          <div class="space-y-8">
+            {[
+              { year: '2023 - Now', role: 'Senior Frontend Engineer', company: 'Tech Corp A', desc: 'Leading the design system team.' },
+              { year: '2020 - 2023', role: 'Product Designer', company: 'Creative Studio B', desc: 'Designed award-winning web experiences.' },
+              { year: '2018 - 2020', role: 'Freelance Developer', company: 'Self-employed', desc: 'Worked with global clients on bespoke websites.' }
+            ].map((job) => (
+              <div class="group grid grid-cols-12 gap-4 border-t border-black/10 pt-6 hover:bg-black/2 transition-colors p-2">
+                <div class="col-span-3 text-sm text-ink/40 font-mono">{job.year}</div>
+                <div class="col-span-9">
+                  <div class="text-xl font-serif mb-1">{job.role}</div>
+                  <div class="text-sm text-ink/60 mb-2">{job.company}</div>
+                  <div class="text-sm text-ink/50 font-light">{job.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+  </div>
+</div>

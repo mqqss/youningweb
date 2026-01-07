@@ -1,0 +1,123 @@
+---
+interface Props {
+  items: any[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="max-w-350 mx-auto px-6 md:px-12">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {items.map((item) => (
+      <a
+        href={`/reading/${item.slug}`}
+        class="reading-card group block bg-white border border-black/10 rounded-sm overflow-hidden hover:border-ink transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+      >
+        <div class="grid grid-cols-3 gap-0 h-full">
+          {/* Cover */}
+          <div class="col-span-1 relative aspect-[3/4] bg-black/5">
+            {item.data.cover ? (
+              <img
+                src={item.data.cover}
+                alt={item.data.title}
+                class="absolute inset-0 w-full h-full object-cover"
+                loading="lazy"
+              />
+            ) : (
+              <div class="absolute inset-0 bg-gradient-to-br from-ink/10 to-ink/30 flex items-center justify-center">
+                <span class="text-ink/40 font-serif text-xs font-bold rotate-90">
+                  {item.data.year}
+                </span>
+              </div>
+            )}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          </div>
+
+          {/* Content */}
+          <div class="col-span-2 p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-xs text-ink/40 font-mono mb-2">{item.data.year}</div>
+              <h3 class="text-lg font-serif font-medium text-ink mb-2 leading-tight group-hover:text-ink-light transition-colors">
+                {item.data.title}
+              </h3>
+              <p class="text-sm text-ink/60 font-light line-clamp-2">
+                {item.data.author}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-black/10">
+              {item.data.douban && (
+                <div class="flex items-center gap-1 text-xs text-ink/50">
+                  <span class="font-bold text-ink/70">{item.data.douban.rating}</span>
+                  <span>分</span>
+                </div>
+              )}
+              <div class="text-ink/40 group-hover:text-ink transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  {/* Tags Filter */}
+  {items.some(item => item.data.tags) && (
+    <div class="mt-12 pt-8 border-t border-black/10">
+      <h3 class="text-xl font-serif font-medium text-ink mb-4">按标签筛选</h3>
+      <div class="flex flex-wrap gap-2">
+        {Array.from(new Set(items.flatMap(item => item.data.tags || []))).map((tag: string) => (
+          <span class="reading-tag text-xs border border-black/10 px-3 py-1 rounded-full text-ink/60 hover:border-ink hover:text-ink transition-colors cursor-pointer">
+            #{tag}
+          </span>
+        ))}
+      </div>
+    </div>
+  )}
+</div>
+
+<script>
+  // 简单的标签筛选功能
+  const tagSpans = document.querySelectorAll('#reading-archive .reading-tag');
+  const cards = document.querySelectorAll('#reading-archive a[href^="/reading/"]');
+
+  tagSpans.forEach(span => {
+    span.addEventListener('click', () => {
+      const tag = span.textContent?.replace('#', '');
+      if (!tag) return;
+
+      // 重置所有卡片
+      cards.forEach(card => {
+        card.style.display = '';
+        card.style.opacity = '';
+      });
+
+      // 高亮选中的标签
+      tagSpans.forEach(t => {
+        if (t === span) {
+          t.style.background = 'var(--ink)';
+          t.style.color = 'var(--paper)';
+          t.style.borderColor = 'var(--ink)';
+        } else {
+          t.style.background = '';
+          t.style.color = '';
+          t.style.borderColor = '';
+        }
+      });
+
+      // 筛选卡片
+      cards.forEach(card => {
+        const cardText = card.textContent || '';
+        if (!cardText.includes(tag)) {
+          card.style.display = 'none';
+        } else {
+          card.style.opacity = '1';
+        }
+      });
+    });
+  });
+</script>
