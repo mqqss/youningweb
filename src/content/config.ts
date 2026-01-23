@@ -46,8 +46,48 @@ export const readingCollection = defineCollection({
   }),
 });
 
+// 首页配置集合
+export const homeCollection = defineCollection({
+  type: 'data',
+  schema: z.object({
+    hero: z.object({
+      title: z.string(),
+      subtitleItems: z.array(z.object({
+        label: z.string(),
+        trait: z.string(),
+      })),
+      intro: z.array(z.string()),
+      bgText: z.string(),
+      bgRepeat: z.number().int().positive(),
+      bgRows: z.number().int().positive(),
+    }),
+    about: z.object({
+      title: z.string(),
+      intro: z.string(),
+      portraitText: z.string(),
+      connectTitle: z.string(),
+      connectLinks: z.array(z.object({
+        label: z.string(),
+        value: z.string(),
+        href: z.string(),
+      })),
+      sections: z.array(z.object({
+        title: z.string(),
+        paragraphs: z.array(z.string()).optional(),
+        experiences: z.array(z.object({
+          year: z.string(),
+          role: z.string(),
+          company: z.string(),
+          desc: z.string(),
+        })).optional(),
+      })),
+    }),
+  }),
+});
+
 export const collections = {
   posts: postsCollection,
   projects: projectsCollection,
   reading: readingCollection,
+  home: homeCollection,
 };

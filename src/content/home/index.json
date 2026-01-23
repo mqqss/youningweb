@@ -1,0 +1,62 @@
+{
+  "hero": {
+    "title": "我是 攸宁",
+    "subtitleItems": [
+      { "label": "Designer", "trait": "感性" },
+      { "label": "Developer", "trait": "逻辑" },
+      { "label": "Writer", "trait": "思考" }
+    ],
+    "intro": [
+      "这是一个安静的角落，用于存放我的思考、创作和观察。",
+      "如果你恰巧有些零碎时间，可以看看我写的文章。",
+      "如果阅读后恰巧有些想说的话，欢迎点这里关注我的公众号更进一步交流。",
+      "平庸有重力，需要逃逸速度"
+    ],
+    "bgText": "Y O U N I N G",
+    "bgRepeat": 12,
+    "bgRows": 8
+  },
+  "about": {
+    "title": "ABOUT",
+    "intro": "我是攸宁，一个数字工匠。我在<span class=\"italic font-normal\">美学设计</span>与<span class=\"italic font-normal\">逻辑工程</span>之间架起桥梁。",
+    "portraitText": "[Portrait Placeholder]",
+    "connectTitle": "Connect",
+    "connectLinks": [
+      { "label": "Email", "value": "youning@example.com", "href": "#" },
+      { "label": "Twitter", "value": "@youning_dev", "href": "#" },
+      { "label": "GitHub", "value": "github.com/youning", "href": "#" }
+    ],
+    "sections": [
+      {
+        "title": "Philosophy",
+        "paragraphs": [
+          "我相信最伟大的工具是隐形的。在我的设计实践中，我始终追求“无摩擦”的体验——让用户忘记界面的存在，直接与内容交互。这不仅需要视觉上的极简，更需要代码层面的极致优化。",
+          "从 2018 年开始，我专注于 Web 前端技术栈，同时也涉足 iOS 原生开发。我认为技术不应是壁垒，而是表达创意的画笔。"
+        ]
+      },
+      {
+        "title": "Experience",
+        "experiences": [
+          {
+            "year": "2023 - Now",
+            "role": "Senior Frontend Engineer",
+            "company": "Tech Corp A",
+            "desc": "Leading the design system team."
+          },
+          {
+            "year": "2020 - 2023",
+            "role": "Product Designer",
+            "company": "Creative Studio B",
+            "desc": "Designed award-winning web experiences."
+          },
+          {
+            "year": "2018 - 2020",
+            "role": "Freelance Developer",
+            "company": "Self-employed",
+            "desc": "Worked with global clients on bespoke websites."
+          }
+        ]
+      }
+    ]
+  }
+}

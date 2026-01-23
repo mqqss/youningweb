@@ -54,6 +54,7 @@ const { title, description, items, id, archiveLink, archiveText } = Astro.props;
         <a
           href={`/reading/${item.slug}`}
           class="reading-card group relative aspect-[3/4] overflow-hidden rounded-sm"
+          data-cursor="inverted"
           data-index={index}
         >
           <!-- Book Cover Image -->

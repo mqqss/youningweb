@@ -31,126 +31,33 @@ const { title, description = "攸宁的博客 - Personal Portfolio" } = Astro.pr
     <!-- Custom Cursor Script -->
     <script>
       document.addEventListener('DOMContentLoaded', () => {
+        const supportsCustomCursor = window.matchMedia('(pointer: fine)').matches
+          && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+        if (!supportsCustomCursor) return;
+
         const cursor = document.getElementById('custom-cursor');
         if (!cursor) return;
 
-        let mouseX = 0, mouseY = 0;
-        let cursorX = 0, cursorY = 0;
-        let isHovering = false;
+        let mouseX = 0;
+        let mouseY = 0;
+        let rafId = 0;
 
-        // Track mouse position and detect background
-        document.addEventListener('mousemove', (e) => {
+        // Track mouse position (one rAF per frame, no smoothing)
+        document.addEventListener('pointermove', (e) => {
           mouseX = e.clientX;
           mouseY = e.clientY;
-
-          // Show cursor on first move
-          if (cursor.style.display === 'none') {
-            cursor.style.display = 'block';
+          if (cursor.style.opacity !== '1') {
+            cursor.style.opacity = '1';
           }
-
-          // Detect background color at cursor position
-          detectBackgroundColor(e.clientX, e.clientY);
-        });
-
-        // Detect if cursor is over a dark background
-        function detectBackgroundColor(x, y) {
-          const element = document.elementFromPoint(x, y);
-          if (!element) return;
-
-          // Check if element or any parent has dark background
-          let current = element;
-          let isDark = false;
-
-          while (current && current !== document.body) {
-            const style = window.getComputedStyle(current);
-            const bgColor = style.backgroundColor;
-            const bgImage = style.backgroundImage;
-
-            // Check for dark background colors
-            if (bgColor && bgColor !== 'rgba(0, 0, 0, 0)' && bgColor !== 'transparent') {
-              // Parse RGB values (handles rgb(), rgba())
-              const rgb = bgColor.match(/\d+/g);
-              if (rgb && rgb.length >= 3) {
-                const r = parseInt(rgb[0]);
-                const g = parseInt(rgb[1]);
-                const b = parseInt(rgb[2]);
-                const alpha = rgb[3] !== undefined ? parseFloat(rgb[3]) : 1;
-
-                // Calculate luminance - if low, it's dark
-                const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-                if (luminance < 0.4 && alpha > 0.3) {
-                  isDark = true;
-                  break;
-                }
-              }
-            }
-
-            // Check for specific dark classes
-            if (current.classList && (
-              current.classList.contains('bg-ink') ||
-              current.classList.contains('bg-black') ||
-              current.classList.contains('bg-black/80') ||
-              current.classList.contains('bg-black/60') ||
-              current.classList.contains('bg-black/40') ||
-              current.classList.contains('bg-gradient-to-t') ||
-              current.classList.contains('bg-gradient-to-b') ||
-              current.classList.contains('bg-gradient-to-l') ||
-              current.classList.contains('bg-gradient-to-r')
-            )) {
-              isDark = true;
-              break;
-            }
-
-            // Check for reading card overlay
-            if (current.classList && (
-              current.classList.contains('blur-overlay') ||
-              current.classList.contains('book-info')
-            )) {
-              isDark = true;
-              break;
-            }
-
-            current = current.parentElement;
+          if (!rafId) {
+            rafId = requestAnimationFrame(updateCursor);
           }
+        }, { passive: true });
 
-          // Also check body background
-          if (!isDark) {
-            const bodyBg = window.getComputedStyle(document.body).backgroundColor;
-            const rgb = bodyBg.match(/\d+/g);
-            if (rgb && rgb.length >= 3) {
-              const r = parseInt(rgb[0]);
-              const g = parseInt(rgb[1]);
-              const b = parseInt(rgb[2]);
-              const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-              if (luminance < 0.4) {
-                isDark = true;
-              }
-            }
-          }
-
-          // Toggle inverted class
-          if (isDark) {
-            cursor.classList.add('inverted');
-          } else {
-            cursor.classList.remove('inverted');
-          }
+        function updateCursor() {
+          rafId = 0;
+          cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate3d(-50%, -50%, 0)`;
         }
-
-        // Smooth cursor follow
-        function animateCursor() {
-          // Smooth lerp
-          const dx = mouseX - cursorX;
-          const dy = mouseY - cursorY;
-
-          cursorX += dx * 0.15;
-          cursorY += dy * 0.15;
-
-          cursor.style.left = cursorX + 'px';
-          cursor.style.top = cursorY + 'px';
-
-          requestAnimationFrame(animateCursor);
-        }
-        animateCursor();
 
         // Hover effects for interactive elements
         const interactiveSelectors = [
@@ -166,16 +73,28 @@ const { title, description = "攸宁的博客 - Personal Portfolio" } = Astro.pr
 
         interactiveSelectors.forEach(selector => {
           document.querySelectorAll(selector).forEach(el => {
-            el.addEventListener('mouseenter', () => {
-              cursor.classList.add('hover');
-              isHovering = true;
-            });
-
-            el.addEventListener('mouseleave', () => {
-              cursor.classList.remove('hover');
-              isHovering = false;
-            });
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
           });
+        });
+
+        // Inverted cursor for dark containers (opt-in via data attribute)
+        document.addEventListener('pointerover', (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+          const container = target.closest('[data-cursor="inverted"]');
+          if (container) {
+            cursor.classList.add('inverted');
+          }
+        });
+
+        document.addEventListener('pointerout', (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+          const container = target.closest('[data-cursor="inverted"]');
+          if (container) {
+            cursor.classList.remove('inverted');
+          }
         });
 
         // Click ripple effect

@@ -54,13 +54,16 @@
   /* Custom cursor styles */
   .custom-cursor {
     position: fixed;
+    left: 0;
+    top: 0;
     width: 16px;
     height: 16px;
     background-color: var(--color-ink);
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
-    transform: translate(-50%, -50%);
+    transform: translate3d(-50%, -50%, 0);
+    will-change: transform, opacity;
     transition: width 0.2s ease, height 0.2s ease, border-width 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
     opacity: 0.8;
     border: 1px solid transparent;
@@ -142,6 +145,20 @@
   /* Special cursor for interactive elements - only these get custom cursor */
   a, button, .reading-card, .reading-tag, .tab-btn, .year-filter, .hover-trigger, .list-item {
     cursor: none;
+  }
+
+  @media (pointer: coarse), (hover: none), (prefers-reduced-motion: reduce) {
+    .custom-cursor {
+      display: none;
+    }
+
+    body.cursor-active {
+      cursor: auto;
+    }
+
+    a, button, .reading-card, .reading-tag, .tab-btn, .year-filter, .hover-trigger, .list-item {
+      cursor: auto;
+    }
   }
 }
 
